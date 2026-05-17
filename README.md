@@ -69,6 +69,70 @@ python scheduler.py
 
 ---
 
+## Deploy to Cloudflare
+
+This repository now includes a Cloudflare Worker + Container deployment:
+
+- `cloudflare/worker.ts` handles HTTP requests and cron triggers.
+- `cloudflare/container_server.py` runs scans inside a container.
+- `wrangler.jsonc` configures the Worker, Durable Object, container image, and `*/30` cron trigger.
+
+### 1. Prerequisites
+
+- Cloudflare account with Workers enabled
+- Wrangler authenticated (`wrangler login`) or `CLOUDFLARE_API_TOKEN` configured
+- Docker daemon running locally (required for container image build/push)
+
+### 2. Install deployment dependencies
+
+```bash
+npm install
+```
+
+### 3. Configure Cloudflare secrets
+
+Set all runtime secrets before first deploy:
+
+```bash
+echo "$DATABASE_URL" | npx wrangler secret put DATABASE_URL
+echo "$WALMART_CLIENT_ID" | npx wrangler secret put WALMART_CLIENT_ID
+echo "$WALMART_CLIENT_SECRET" | npx wrangler secret put WALMART_CLIENT_SECRET
+echo "$BESTBUY_API_KEY" | npx wrangler secret put BESTBUY_API_KEY
+echo "$EBAY_APP_ID" | npx wrangler secret put EBAY_APP_ID
+echo "$EBAY_CERT_ID" | npx wrangler secret put EBAY_CERT_ID
+echo "$TELEGRAM_BOT_TOKEN" | npx wrangler secret put TELEGRAM_BOT_TOKEN
+echo "$TELEGRAM_CHAT_ID" | npx wrangler secret put TELEGRAM_CHAT_ID
+```
+
+Optional thresholds:
+
+```bash
+echo "70" | npx wrangler secret put MIN_DROP_THRESHOLD
+echo "80" | npx wrangler secret put MIN_ALERT_SCORE
+```
+
+### 4. Deploy
+
+```bash
+npm run cf:check
+npm run cf:deploy
+```
+
+### 5. Trigger and monitor
+
+```bash
+# Health check
+curl https://<your-worker>.workers.dev/health
+
+# Manual scan trigger
+curl -X POST https://<your-worker>.workers.dev/scan
+
+# Live logs
+npm run cf:tail
+```
+
+---
+
 ## Detection Algorithm
 
 Each listing is scored 0–100 across four signals:
