@@ -1,0 +1,33 @@
+{
+  "name": "workspace",
+  "version": "1.0.0",
+  "description": "Monitors Walmart, Best Buy, and eBay for accidental pricing errors and sends instant Telegram alerts when a glitch is detected.",
+  "main": "index.js",
+  "scripts": {
+    "cf:check": "wrangler deploy --dry-run",
+    "cf:deploy": "wrangler deploy",
+    "cf:deploy:dry": "npm run cf:check",
+    "cf:typecheck": "tsc --noEmit",
+    "cf:tail": "wrangler tail",
+    "test": "echo \"No JS tests configured\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Oelkabti/glitchhunter.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Oelkabti/glitchhunter/issues"
+  },
+  "homepage": "https://github.com/Oelkabti/glitchhunter#readme",
+  "dependencies": {
+    "@cloudflare/containers": "^0.3.4"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260517.1",
+    "typescript": "^6.0.3",
+    "wrangler": "^4.92.0"
+  }
+}
